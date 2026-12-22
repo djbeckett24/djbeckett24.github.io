@@ -27,15 +27,32 @@ p{margin:0 0 12px}
 .subhead span:first-child{text-decoration:underline}
 .heading{padding:28px 0 20px}
 .gallery{display:grid;grid-template-columns:2fr 1fr 1fr;grid-template-rows:205px 205px;gap:8px;border-radius:14px;overflow:hidden}
-.photo-slot{background:linear-gradient(135deg,#eee9e2,#dedbd5);position:relative;display:flex;align-items:center;justify-content:center;min-height:120px;color:#777;text-align:center;padding:18px}
+.gallery{position:relative}
+.photo-slot{background:linear-gradient(135deg,#eee9e2,#dedbd5);position:relative;display:flex;align-items:center;justify-content:center;min-height:120px;color:#777;text-align:center;padding:18px;border:0;font:inherit;cursor:pointer;overflow:hidden}
+.photo-slot:hover img{transform:scale(1.025)}
 .photo-slot:before{content:"＋";font-size:27px;display:block;margin-right:8px;color:#999}
+.photo-slot.has-image:before{display:none}
 .photo-slot span{font-size:13px;font-weight:600}
 .photo-slot small{display:block;font-weight:400;margin-top:3px}
 .photo-slot.main{grid-row:span 2}
-.photo-slot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.photo-slot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .2s ease}
 .photo-slot .photo-label{position:relative;z-index:1;background:#ffffffd9;padding:9px 13px;border-radius:8px}
 .photo-slot.has-image .photo-label{display:none}
 .show-photos{position:absolute;bottom:15px;right:15px;background:white;border:1px solid #222;border-radius:8px;padding:9px 13px;font-size:13px;font-weight:700;z-index:2}
+.photo-dialog{width:min(1100px,calc(100% - 28px));max-width:none;max-height:calc(100% - 28px);padding:18px;background:#171717;color:#fff;border:0;border-radius:14px;overflow:hidden}
+.photo-dialog::backdrop{background:#000d}
+.dialog-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.dialog-count{font-size:14px;color:#eee}
+.dialog-close,.dialog-arrow{border:1px solid #ffffff70;background:#ffffff18;color:#fff;border-radius:8px;font-size:22px;cursor:pointer;display:grid;place-items:center}
+.dialog-close{width:42px;height:42px;font-size:25px}
+.dialog-stage{height:min(65vh,680px);min-height:220px;display:grid;grid-template-columns:48px minmax(0,1fr) 48px;align-items:center;gap:12px}
+.dialog-stage img{width:100%;height:100%;object-fit:contain;min-width:0}
+.dialog-arrow{width:44px;height:44px}
+.dialog-thumbnails{display:flex;gap:8px;overflow-x:auto;padding:14px 2px 2px}
+.dialog-thumbnails button{width:76px;height:58px;flex:none;padding:0;border:2px solid transparent;border-radius:6px;overflow:hidden;background:#333;cursor:pointer;opacity:.7}
+.dialog-thumbnails button[aria-current="true"]{border-color:#fff;opacity:1}
+.dialog-thumbnails img{width:100%;height:100%;object-fit:cover;display:block}
+.photo-slot:focus-visible,.show-photos:focus-visible,.dialog-close:focus-visible,.dialog-arrow:focus-visible,.dialog-thumbnails button:focus-visible{outline:3px solid #e31c5f;outline-offset:2px}
 .layout{display:grid;grid-template-columns:minmax(0,1fr) 355px;gap:64px;margin-top:32px;align-items:start}
 section{padding:27px 0;border-bottom:1px solid var(--line)}
 .hostline{display:flex;justify-content:space-between;align-items:center;gap:20px}
@@ -97,6 +114,10 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
  .gallery{margin:0 -16px;border-radius:0;grid-template-columns:1fr 1fr;grid-template-rows:210px 115px;height:325px;gap:5px}
  .photo-slot.main{grid-column:span 2;grid-row:auto}
  .photo-slot:nth-child(n+4){display:none}
+ .photo-dialog{padding:12px;border-radius:10px}
+ .dialog-stage{grid-template-columns:38px minmax(0,1fr) 38px;gap:5px;height:55vh;min-height:190px}
+ .dialog-arrow{width:36px;height:42px;font-size:19px}
+ .dialog-thumbnails button{width:62px;height:48px}
  .feature-grid{grid-template-columns:1fr}
  .review-grid{grid-template-columns:1fr}
  .invitation{padding:28px 18px}
@@ -122,15 +143,28 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
     </div>
   </div>
 
-  <!-- PHOTO GALLERY: replace each placeholder div with an image.
-       Example: <div class="photo-slot main has-image"><img src="images/main.jpg" alt="The living room"></div> -->
+  <!-- PHOTO GALLERY: click any photo or “Show all photos” to open the full gallery. -->
   <div class="gallery">
-    <div class="photo-slot main has-image"><img src="assets/house.JPG" alt="The House"></div>
-    <div class="photo-slot has-image"><img src="assets/couch.JPG" alt="The Couch"></div>
-    <div class="photo-slot has-image"><img src="assets/bedroom.JPG" alt="The Bedroom"></div>
-    <div class="photo-slot has-image"><img src="assets/fridge.JPG" alt="The Fridge"></div>
-    <div class="photo-slot has-image"><img src="assets/drawer.JPG" alt="The Drawer"></div>
+    <button class="photo-slot main has-image" type="button" aria-label="View photo 1: The House"><img src="assets/house.jpg" alt="The House"></button>
+    <button class="photo-slot has-image" type="button" aria-label="View photo 2: The Couch"><img src="assets/couch.jpg" alt="The Couch"></button>
+    <button class="photo-slot has-image" type="button" aria-label="View photo 3: The Bedroom"><img src="assets/bedroom.jpg" alt="The Bedroom"></button>
+    <button class="photo-slot has-image" type="button" aria-label="View photo 4: The Fridge"><img src="assets/fridge.jpg" alt="The Fridge"></button>
+    <button class="photo-slot has-image" type="button" aria-label="View photo 5: The Drawer"><img src="assets/drawer.jpg" alt="The Drawer"></button>
+    <button class="show-photos" type="button" aria-label="Show all 5 photos">▦ Show all photos</button>
   </div>
+
+  <dialog class="photo-dialog" aria-label="Photo gallery">
+    <div class="dialog-top">
+      <span class="dialog-count" aria-live="polite"></span>
+      <button class="dialog-close" type="button" aria-label="Close photo gallery">×</button>
+    </div>
+    <div class="dialog-stage">
+      <button class="dialog-arrow previous-photo" type="button" aria-label="Previous photo">‹</button>
+      <img class="dialog-image" alt="">
+      <button class="dialog-arrow next-photo" type="button" aria-label="Next photo">›</button>
+    </div>
+    <div class="dialog-thumbnails" aria-label="Choose a photo"></div>
+  </dialog>
 
   <div class="layout">
     <div class="main-content">
@@ -229,5 +263,57 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
 <footer>
   <div class="wrap"><span>© The Auntie Getaway · Family Hospitality Group</span><span>Terms: There are none. Just come over. ♡</span></div>
 </footer>
+<script>
+const photoButtons = [...document.querySelectorAll('.gallery .photo-slot')];
+const photoDialog = document.querySelector('.photo-dialog');
+const dialogImage = document.querySelector('.dialog-image');
+const dialogCount = document.querySelector('.dialog-count');
+const thumbnails = document.querySelector('.dialog-thumbnails');
+let currentPhoto = 0;
+
+function showPhoto(index) {
+  currentPhoto = (index + photoButtons.length) % photoButtons.length;
+  const image = photoButtons[currentPhoto].querySelector('img');
+  dialogImage.src = image.src;
+  dialogImage.alt = image.alt;
+  dialogCount.textContent = `${currentPhoto + 1} / ${photoButtons.length} · ${image.alt}`;
+  [...thumbnails.children].forEach((thumbnail, thumbnailIndex) => {
+    if (thumbnailIndex === currentPhoto) {
+      thumbnail.setAttribute('aria-current', 'true');
+    } else {
+      thumbnail.removeAttribute('aria-current');
+    }
+  });
+}
+
+photoButtons.forEach((button, index) => {
+  const image = button.querySelector('img');
+  const thumbnail = document.createElement('button');
+  thumbnail.type = 'button';
+  thumbnail.setAttribute('aria-label', `View photo ${index + 1}: ${image.alt}`);
+  thumbnail.innerHTML = `<img src="${image.src}" alt="">`;
+  thumbnail.addEventListener('click', () => showPhoto(index));
+  thumbnails.append(thumbnail);
+  button.addEventListener('click', () => {
+    showPhoto(index);
+    photoDialog.showModal();
+  });
+});
+
+document.querySelector('.show-photos').addEventListener('click', () => {
+  showPhoto(0);
+  photoDialog.showModal();
+});
+document.querySelector('.dialog-close').addEventListener('click', () => photoDialog.close());
+document.querySelector('.previous-photo').addEventListener('click', () => showPhoto(currentPhoto - 1));
+document.querySelector('.next-photo').addEventListener('click', () => showPhoto(currentPhoto + 1));
+photoDialog.addEventListener('click', event => {
+  if (event.target === photoDialog) photoDialog.close();
+});
+photoDialog.addEventListener('keydown', event => {
+  if (event.key === 'ArrowLeft') showPhoto(currentPhoto - 1);
+  if (event.key === 'ArrowRight') showPhoto(currentPhoto + 1);
+});
+</script>
 </body>
 </html>
